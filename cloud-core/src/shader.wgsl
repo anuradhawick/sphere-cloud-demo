@@ -36,7 +36,8 @@ struct Camera {
     min_diameter_px: f32,
     diameter_mm: f32,
 }
-@group(0) @binding(0) var<uniform> camera: Camera;
+@group(0) @binding(0)
+var<uniform> camera: Camera;
 
 // Perspective focal scale: 1 / (2 * tan(vertical_FOV / 2)). camera.rs currently
 // uses a 45-degree vertical FOV; update this constant if that FOV changes.
@@ -49,9 +50,11 @@ const SELECTED_COLOR = vec3(1.0, 0.82, 0.08);
 struct VertexOutput {
     @builtin(position) position: vec4<f32>,
     @location(0) color: vec3<f32>,
-    @location(1) @interpolate(flat) id: u32,
+    @interpolate(flat)
+    @location(1) id: u32,
     @location(2) uv: vec2<f32>,
-    @location(3) @interpolate(flat) selected: u32,
+    @interpolate(flat)
+    @location(3) selected: u32,
 }
 
 // Runs four times per point, once per square corner. The vertex buffers use
@@ -61,7 +64,8 @@ struct VertexOutput {
 //   location 1: RGBA, Unorm8x4, bytes 12..16; GPU converts bytes to floats [0,1]
 //   location 2: selection flag, Uint32, a separate 4-byte-per-point buffer
 // vertex is 0..3; point is the zero-based index into the original point array.
-@vertex fn vs(
+@vertex
+fn vs(
     @location(0) position: vec3<f32>,
     @location(1) color: vec4<f32>,
     @location(2) selected: u32,
@@ -73,9 +77,11 @@ struct VertexOutput {
     // offsets are applied AFTER the world point has been projected.
     // The local array is indexed by the corner number supplied by the draw.
     var corners = array<vec2<f32>, 4>(
-        vec2(-1.0, -1.0), vec2(1.0, -1.0),
-        vec2(-1.0, 1.0),  vec2(1.0, 1.0),
-    );
+            vec2(-1.0, -1.0),
+            vec2(1.0, -1.0),
+            vec2(-1.0, 1.0),
+            vec2(1.0, 1.0),
+        );
     let uv = corners[vertex];
 
     // World position -> homogeneous clip coordinates. The GPU later divides
@@ -92,7 +98,9 @@ struct VertexOutput {
     // A real 1 mm point can be subpixel at the default zoom. The pixel minimum
     // keeps it visible/clickable. A selected point is another 4 pixels wider.
     var diameter_px = max(physical_px, camera.min_diameter_px);
-    if selected != 0u { diameter_px += 4.0; }
+    if selected != 0u {
+        diameter_px += 4.0;
+    }
 
     // NDC spans 2 units per viewport dimension. A radius of diameter_px/2
     // therefore becomes diameter_px/viewport_size in NDC (the twos cancel).
@@ -117,11 +125,14 @@ struct FragmentOutput {
 // Runs for candidate pixels covered by the two triangles. Depth testing and
 // depth writes are configured in renderer.rs (Depth32Float, comparison Less).
 // They ensure colour and ID describe the same frontmost visible point.
-@fragment fn fs(input: VertexOutput) -> FragmentOutput {
+@fragment
+fn fs(input: VertexOutput) -> FragmentOutput {
     // Circle equation: x*x + y*y <= 1. Discarded pixels write neither colour,
     // picking ID nor depth, so the point can be clicked through at its corners.
     let radius_squared = dot(input.uv, input.uv);
-    if radius_squared > 1.0 { discard; }
+    if radius_squared > 1.0 {
+        discard;
+    }
 
     // Reconstruct a unit hemisphere normal from x*x+y*y+z*z=1. The Y flip
     // chooses the shading's screen orientation. max() guards sqrt against
@@ -137,7 +148,9 @@ struct FragmentOutput {
 
     // Selection changes appearance but preserves the original picking ID.
     // A brightness floor makes the yellow highlight readable even on the rim.
-    if input.selected != 0u { color = SELECTED_COLOR * max(0.85, brightness); }
+    if input.selected != 0u {
+        color = SELECTED_COLOR * max(0.85, brightness);
+    }
 
     return FragmentOutput(vec4(color, 1.0), input.id);
 }

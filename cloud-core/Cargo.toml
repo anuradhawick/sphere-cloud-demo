@@ -2,16 +2,16 @@
 name = "cloud-core"
 version.workspace = true
 edition.workspace = true
-rust-version.workspace = true
 license.workspace = true
 publish = false
+rust-version.workspace = true
 
 [features]
 default = ["gpu"]
 gpu = ["dep:wgpu", "dep:pollster"]
 
 [dependencies]
-wgpu = { version = "30.0.2", optional = true }
-pollster = { version = "1.0.3", optional = true }
 bytemuck = { version = "1.25.2", features = ["derive"] }
 glam = "0.34.3"
+pollster = { version = "1.0.3", optional = true }
+wgpu = { version = "30.0.2", optional = true }

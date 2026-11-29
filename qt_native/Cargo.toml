@@ -2,14 +2,14 @@
 name = "pc-qt-native"
 version.workspace = true
 edition.workspace = true
-rust-version.workspace = true
 license.workspace = true
 publish = false
+rust-version.workspace = true
 
 [dependencies]
 cloud-core.workspace = true
-qtbridge.workspace = true
 glam = "0.34.3"
+qtbridge.workspace = true
 
 [build-dependencies]
 cc = "1.12.0"

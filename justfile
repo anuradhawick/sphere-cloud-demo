@@ -1,5 +1,9 @@
-# Thin aliases for the Cargo commands documented in README.md.
+# Run viewers and format the repository.
 set positional-arguments
+
+# Keep formatter installs local; use the same Qt SDK as the demos by default.
+qt_bin := env("QT_BIN_DIR", justfile_directory() / "qt/.deps/qt/bin")
+export PATH := justfile_directory() / ".deps/formatters/bin" + ":" + qt_bin + ":" + env("PATH")
 
 default:
     @just --list
@@ -15,3 +19,23 @@ gpui *args:
 
 qt_native *args:
     cargo run --release --locked -p pc-qt-native -- "$@"
+
+# Install pinned formatter CLIs locally. qmlformat comes from the Qt SDK.
+fmt-setup:
+    cargo install --locked --root .deps/formatters --version 0.65.0 dprint
+    cargo install --locked --root .deps/formatters --git https://github.com/wgsl-analyzer/wgsl-analyzer --rev 80733ae34d7b972a45a185df68ca9c2adf5bda5b wgslfmt
+    dprint install
+
+# Format every maintained source/config/document format, including this file.
+fmt:
+    cargo fmt --all
+    dprint fmt
+    wgslfmt cloud-core/src/shader.wgsl
+    just --fmt
+
+# Check the same files without rewriting them.
+fmt-check:
+    cargo fmt --all --check
+    dprint check
+    wgslfmt --check cloud-core/src/shader.wgsl
+    just --fmt --check

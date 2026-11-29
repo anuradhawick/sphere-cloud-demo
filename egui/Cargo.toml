@@ -2,10 +2,15 @@
 name = "pc-egui"
 version.workspace = true
 edition.workspace = true
-rust-version.workspace = true
 license.workspace = true
 publish = false
+rust-version.workspace = true
 
 [dependencies]
 cloud-core = { workspace = true, features = ["gpu"] }
-eframe = { version = "0.37.0", default-features = false, features = ["glow", "x11", "wayland", "default_fonts"] }
+eframe = { version = "0.37.0", default-features = false, features = [
+    "glow",
+    "x11",
+    "wayland",
+    "default_fonts",
+] }
