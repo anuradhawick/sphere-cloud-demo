@@ -1,0 +1,9 @@
+[net]
+git-fetch-with-cli = true
+
+# Default local Qt SDK location. Environment values take precedence;
+# see README.md to use a different Qt 6.10+ installation.
+[env]
+QMAKE = { value = "qt/.deps/qt/bin/qmake6", relative = true }
+QT_PLUGIN_PATH = { value = "qt/.deps/qt/plugins", relative = true }
+QML_IMPORT_PATH = { value = "qt/.deps/qt/qml", relative = true }

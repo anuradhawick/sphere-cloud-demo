@@ -1,0 +1,13 @@
+# Cargo outputs and local caches
+/target/
+**/.deps/
+
+# Local SDKs, editor state, and generated exports
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+.DS_Store
+*.log
+*.ppm

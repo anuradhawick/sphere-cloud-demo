@@ -1,0 +1,15 @@
+[package]
+name = "pc-qt"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+cloud-core.workspace = true
+qtbridge.workspace = true
+
+[build-dependencies]
+cc = "1.12.0"
+qtbridge-build-utils.workspace = true
