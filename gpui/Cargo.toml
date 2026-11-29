@@ -7,7 +7,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
-cloud-core.workspace = true
+cloud-core = { workspace = true, features = ["gpu"] }
 gpui.workspace = true
 gpui_linux.workspace = true
 image = { version = "0.25.10", default-features = false }

@@ -1,9 +1,8 @@
 //! GPU buffers, circular splats, depth-tested picking, and selection state.
 
-use crate::{scene, Camera, Point};
+use crate::{scene, Camera, Point, Selection};
 use std::{
     cell::{Cell, RefCell},
-    collections::HashSet,
     sync::mpsc,
     time::Instant,
 };
@@ -63,45 +62,6 @@ impl Default for PointStyle {
             diameter_mm: 1.,
             min_pixels: 5.,
         }
-    }
-}
-#[derive(Default)]
-pub struct Selection {
-    ids: HashSet<u32>,
-    revision: u64,
-}
-impl Selection {
-    pub fn len(&self) -> usize {
-        self.ids.len()
-    }
-    pub fn revision(&self) -> u64 {
-        self.revision
-    }
-    // Only changed flags are uploaded. A Ctrl-click of empty space is a no-op.
-    fn apply(&mut self, id: Option<u32>, additive: bool) -> Vec<(u32, u32)> {
-        let mut changes = Vec::new();
-        if additive {
-            if let Some(id) = id {
-                if self.ids.remove(&id) {
-                    changes.push((id, 0));
-                } else {
-                    self.ids.insert(id);
-                    changes.push((id, 1));
-                }
-            }
-        } else if !(self.ids.len() == 1 && id.is_some_and(|id| self.ids.contains(&id))) {
-            for old in self.ids.drain() {
-                changes.push((old, 0));
-            }
-            if let Some(id) = id {
-                self.ids.insert(id);
-                changes.push((id, 1));
-            }
-        }
-        if !changes.is_empty() {
-            self.revision += 1;
-        }
-        changes
     }
 }
 struct Targets {
@@ -306,7 +266,7 @@ impl Renderer {
         let start = Instant::now();
         let width = width.clamp(1, 2560);
         let height = height.clamp(1, 1600);
-        let mut uniform = Vec::from(camera.matrix(width, height).to_cols_array());
+        let mut uniform = Vec::from(camera.view_projection(width, height).to_cols_array());
         let style = self.style.get();
         uniform.extend_from_slice(&[
             width as f32,

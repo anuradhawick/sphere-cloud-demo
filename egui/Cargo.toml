@@ -7,5 +7,5 @@ license.workspace = true
 publish = false
 
 [dependencies]
-cloud-core.workspace = true
+cloud-core = { workspace = true, features = ["gpu"] }
 eframe = { version = "0.37.0", default-features = false, features = ["glow", "x11", "wayland", "default_fonts"] }

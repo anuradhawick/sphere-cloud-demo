@@ -4167,6 +4167,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "pc-qt-native"
+version = "0.1.0"
+dependencies = [
+ "cc",
+ "cloud-core",
+ "glam",
+ "qtbridge",
+ "qtbridge-build-utils",
+]
+
+[[package]]
 name = "peniko"
 version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -1,6 +1,6 @@
 # Sphere cloud demo
 
-Three Rust desktop viewers for Linux, comparing Qt Bridge, egui and GPUI while hosting the same point-cloud workload. They share one point generator, camera, wgpu renderer, shader, picking implementation and selection state.
+Four Rust desktop viewers for Linux, comparing the same point-cloud workload. `qt`, `egui`, and `gpui` host a shared wgpu renderer. `qt_native` renders directly through Qt Quick 3D geometry and built-in materials. All four share the point generator, camera math, and selection behavior.
 
 ![Point cloud preview](assets/preview.png)
 
@@ -12,6 +12,7 @@ From the repository root:
 cargo run --release --locked -p pc-qt
 cargo run --release --locked -p pc-egui
 cargo run --release --locked -p pc-gpui
+cargo run --release --locked -p pc-qt-native
 ```
 
 Or use the optional `justfile`, which delegates directly to those Cargo commands:
@@ -20,6 +21,7 @@ Or use the optional `justfile`, which delegates directly to those Cargo commands
 just qt
 just egui
 just gpui
+just qt_native
 ```
 
 Build all viewers without running them:
@@ -34,7 +36,7 @@ Cargo builds into the root `target/` directory and uses a single committed `Carg
 
 Requires Rust 1.100 or newer for the pinned GPUI commit. `rust-toolchain.toml` selects stable 1.100.1 automatically through rustup. The verified environment is Linux x86_64, a C++17 compiler, pkg-config, standard Linux desktop development libraries and a working graphics driver. Vulkan is the backend verified for the common wgpu renderer. GPUI also needs its normal platform dependencies, including fontconfig, FreeType, xkbcommon, X11/XCB and Wayland development libraries.
 
-Qt requires **Qt 6.10 or newer**, including Qt Base and Declarative development headers (including private headers), Qt Quick Controls QML modules, Qt Quick Test, qmake and Qt build tools. The default SDK location is `qt/.deps/qt`, which is ignored by Git. Install a complete SDK there or configure another location as shown below.
+Qt requires **Qt 6.10 or newer**, including Qt Base and Declarative development headers (including private headers), Qt Quick Controls QML modules, Qt Quick Test, qmake and Qt build tools. `qt_native` additionally needs Qt Quick 3D development headers/libraries and the QtQuick3D QML module, installed into the same SDK. The default SDK location is `qt/.deps/qt`, which is ignored by Git. Install a complete SDK there or configure another location as shown below.
 
 `.cargo/config.toml` points `QMAKE`, `QT_PLUGIN_PATH` and `QML_IMPORT_PATH` at that local SDK. Environment values override these defaults. To use a different complete SDK, for example:
 
@@ -58,16 +60,18 @@ Cargo.toml / Cargo.lock          workspace and dependency versions
 cloud-core/
   src/scene.rs                  Point layout and solid point generation
   src/camera.rs                 shared perspective/orbit camera
-  src/renderer.rs               GPU pipeline, image/ID readback, picking, selection
+  src/selection.rs              shared replace/toggle/clear semantics
+  src/renderer.rs               optional custom GPU pipeline and image/ID readback
   src/cli.rs                    manual rendering/export and benchmarks
   src/shader.wgsl               canonical, thoroughly commented GPU shader
 qt/                             Qt Bridge backend, QML UI, image-provider adapter
+qt_native/                      Qt Quick 3D geometry/materials and CPU spatial picking
 egui/                           egui UI and texture presentation
 gpui/                           GPUI UI and Linux platform integration
 justfile                        optional Cargo aliases
 ```
 
-The shared renderer loads `cloud-core/src/shader.wgsl`. Edit this single file to change point rendering for all three viewers.
+The shared wgpu renderer loads `cloud-core/src/shader.wgsl`. Edit this single file to change rendering in `qt`, `egui`, and `gpui`. `qt_native` does not use it. The `cloud-core` `gpu` feature is disabled for a standalone native build, so it does not pull in wgpu, pollster, or the custom shader.
 
 GPUI and its Linux backend are pinned to Zed upstream commit `9fa23a0cf0d173f29afc19998b029855ba298326`, rather than the older crates.io release. Both pins are in the root Cargo.toml. This demo uses `gpui_linux` directly because the cross-platform convenience crate currently brings a web-only Unicode dependency pin that conflicts with current egui, even when building on Linux. The native Linux backend supports X11 and Wayland.
 
@@ -98,7 +102,7 @@ Coordinates and physical sizes are in millimetres, with Y up. All solids use a u
 
 Interior points are uploaded and submitted to the GPU even though depth testing usually hides them from outside. There is no surface-only substitution, LOD or point subsampling.
 
-Individual markers are shaded camera-facing **circles**, not sphere meshes. Default diameter is **1 mm with a minimum of 5 render pixels** so distant points remain visible and clickable. Both sizes are adjustable. Selected points are yellow and four pixels wider. The shader simulates rounded lighting while retaining each point centre's depth.
+In the three wgpu viewers, individual markers are shaded camera-facing **circles**, not sphere meshes. Default diameter is **1 mm with a minimum of 5 render pixels** so distant points remain visible and clickable. Both sizes are adjustable. Selected points are yellow and four pixels wider. The shader simulates rounded lighting while retaining each point centre's depth.
 
 ## Controls
 
@@ -147,13 +151,42 @@ cargo run --release --locked -p pc-egui -- --bench --point-px 15
 
 The `just` aliases forward arguments, for example `just egui --bench`. `--smoke` renders one frame without opening a window. `--bench` additionally reports CPU time to enqueue 1,000 selection flag toggles; this excludes GPU completion and 1,000 displayed click interactions.
 
+## Native Qt Quick 3D viewer
+
+```console
+just qt_native
+# Equivalent:
+cargo run --release --locked -p pc-qt-native
+```
+
+This viewer renders all 20,999,939 points as **instanced camera-facing quads**, with Qt's built-in `PrincipledMaterial`. Each point uses four shared vertices and two triangles. A single 128×128 RGBA texture, generated once in memory, supplies the circular alpha mask and hemisphere shading. `alphaMode: Mask` discards corners without writing depth and keeps surviving pixels opaque; there is no transparency sorting. No custom WGSL/GLSL, image provider or wgpu is used; Qt internally generates its material GPU programs.
+
+The instance table holds each point's original 3D position and colour. Orbiting rotates only the tiny shared quad mesh to face the camera, leaving the full instance table untouched. The cloud retains perspective and depth occlusion; the markers are shaded disks, with each disk at its centre's depth, rather than sphere meshes. A second small instance table draws selected points yellow and 40% larger.
+
+- The default diameter is **1 mm**, with a 5 mm grid spacing. Zoom in to inspect the circular markers and gaps. The cube, cylinder and sphere retain every interior point.
+- **Min px (at target)** defaults to **0**, preserving the physical diameter and perspective scaling. An optional minimum enlarges the shared quad to that size at the orbit target. It does not impose a per-point pixel minimum. Large markers overlap and hide the interior.
+- Hover/click picking traverses a CPU spatial grid and intersects camera-facing disks front to back. A four-pixel fallback tolerance helps pick tiny samples. The analytic circle can differ slightly from the filtered 128×128 alpha mask at its edge. It includes larger selected markers.
+- Qt's `View3D.renderStats` reports frame/FPS/GPU statistics. GPU time displays `n/a` if the backend does not provide timestamps. Enable **Auto orbit** or drag to evaluate active frame rate.
+
+Qt's instance format uses 80 bytes per point: about **1.68 GB** of GPU instance data, plus Qt's CPU copy and Rust's point/grid data. The full cloud submits roughly **42 million triangles per frame**. No points are silently dropped. Size/orientation changes update only the two shared quads. Selection updates only its small instance table. The viewport uses Qt's normal device resolution.
+
+The native manual commands require a desktop/display connection:
+
+```console
+just qt_native --smoke
+just qt_native --smoke --capture native.png
+just qt_native --bench
+```
+
+`--smoke` presents three frames and exits. `--capture` optionally saves the Qt-rendered window as PNG; this explicit export is the only colour readback. `--bench` rotates through 34 presented frames, skips two warm-up intervals, and reports 32 presented-frame intervals. These include Qt composition, presentation and vsync, so compare them with native interactivity, not with the other viewers' offscreen render/readback timings.
+
 ## What the comparison measures
 
-Each framework hosts the **same renderer**. Geometry is uploaded once; each draw uses four triangle-strip vertices per point and writes RGBA, integer picking IDs and depth. Selection uploads only changed flags. Render targets and readback buffers are reused until the viewport changes. Hovering uses cached IDs without redrawing the cloud.
+The `qt`, `egui`, and `gpui` viewers host the **same custom renderer**. Geometry is uploaded once; each draw uses four triangle-strip vertices per point and writes RGBA, integer picking IDs and depth. Selection uploads only changed flags. Render targets and readback buffers are reused until the viewport changes. Hovering uses cached IDs without redrawing the cloud.
 
 The colour and ID images are read back to CPU memory before framework-specific image presentation. Qt uses a QQuickImageProvider, egui uses a texture, and GPUI uses a RenderImage. Rendering/readback blocks the UI while updating. Images are cached until the camera, selection, size or viewport changes. Rendering is capped at 2560 × 1600 logical pixels and stretched to the available viewport.
 
-Reported render timings include GPU work, blocking colour/ID readback and CPU packing. They exclude later UI texture upload, compositing, display and interaction latency. The headless benchmark is a common-renderer baseline, **not a framework ranking**. Compare native responsiveness with one app open at a time and equal viewport sizes. This does not evaluate native Qt Quick 3D geometry rendering or zero-copy GPU interop.
+Reported render timings include GPU work, blocking colour/ID readback and CPU packing. They exclude later UI texture upload, compositing, display and interaction latency. The headless benchmark is a common-renderer baseline, **not a framework ranking**. Compare native responsiveness with one app open at a time and equal viewport sizes. `qt_native` provides the separate native Qt Quick 3D geometry path described above; it does not share this render/readback benchmark. None of the three wgpu presentation paths uses zero-copy GPU interop.
 
 The filled dataset uses a 335,999,024-byte point buffer and an 83,999,756-byte selection flag buffer. The renderer requests an adequate per-buffer limit and verifies adapter support.
 

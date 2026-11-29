@@ -12,3 +12,6 @@ egui *args:
 
 gpui *args:
     cargo run --release --locked -p pc-gpui -- "$@"
+
+qt_native *args:
+    cargo run --release --locked -p pc-qt-native -- "$@"

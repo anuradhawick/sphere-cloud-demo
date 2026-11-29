@@ -7,7 +7,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
-cloud-core.workspace = true
+cloud-core = { workspace = true, features = ["gpu"] }
 qtbridge.workspace = true
 
 [build-dependencies]

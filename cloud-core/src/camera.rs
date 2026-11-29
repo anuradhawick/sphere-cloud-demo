@@ -37,7 +37,8 @@ impl Camera {
         self.pan_x -= dx * scale;
         self.pan_y += dy * scale;
     }
-    pub(crate) fn matrix(&self, w: u32, h: u32) -> Mat4 {
+    /// Camera transform with Y-up clip space and a zero-to-one depth range.
+    pub fn view_projection(&self, w: u32, h: u32) -> Mat4 {
         let direction = Vec3::new(
             self.yaw.sin() * self.pitch.cos(),
             self.pitch.sin(),
