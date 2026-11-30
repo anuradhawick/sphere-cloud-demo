@@ -2,7 +2,7 @@
 set positional-arguments
 
 # Keep formatter installs local; use the same Qt SDK as the demos by default.
-qt_bin := env("QT_BIN_DIR", justfile_directory() / "qt/.deps/qt/bin")
+qt_bin := env("QT_BIN_DIR", justfile_directory() / ".deps/qt/bin")
 export PATH := justfile_directory() / ".deps/formatters/bin" + ":" + qt_bin + ":" + env("PATH")
 
 default:
@@ -22,7 +22,7 @@ qt_native *args:
 
 # Install the local Qt SDK used by Cargo, QML tooling, and the formatters.
 qt-setup:
-    bash qt/install-qt.sh
+    bash install-qt.sh
 
 # Install pinned formatter CLIs locally. qmlformat comes from the Qt SDK.
 fmt-setup:

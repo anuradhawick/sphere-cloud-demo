@@ -2,24 +2,24 @@
 # Install the SDK separately from Cargo; keep aqt's versioned layout intact.
 set -euo pipefail
 
-qt_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+deps_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/.deps
 qt_version=6.12.1
 aqt_version=3.3.0
 
 if [[ ${1:-} == --help || ${1:-} == -h ]]; then
     cat <<'EOF'
-Usage: bash qt/install-qt.sh [destination]
+Usage: bash install-qt.sh [destination]
 
 Install Qt 6.12.1 for Linux x86_64, including Quick 3D and QML tools.
-The default destination is qt/.deps/qt, as configured for Cargo and VS Code.
-The destination is a symlink to the versioned SDK under qt/.deps/sdk.
+The default destination is .deps/qt, as configured for Cargo and VS Code.
+The destination is a symlink to the versioned SDK under .deps/sdk.
 Requires Python 3 with venv/pip support, internet access, and Linux system libraries.
 Existing destinations are checked and preserved; move an incomplete SDK aside first.
 EOF
     exit 0
 fi
 if (( $# > 1 )) || [[ ${1:-} == -* ]]; then
-    echo 'Usage: bash qt/install-qt.sh [destination]' >&2
+    echo 'Usage: bash install-qt.sh [destination]' >&2
     exit 2
 fi
 if [[ $(uname -s) != Linux || $(uname -m) != x86_64 ]]; then
@@ -27,7 +27,7 @@ if [[ $(uname -s) != Linux || $(uname -m) != x86_64 ]]; then
     exit 1
 fi
 
-destination=${1:-"$qt_dir/.deps/qt"}
+destination=${1:-"$deps_dir/qt"}
 mkdir -p -- "$(dirname -- "$destination")"
 destination=$(cd -- "$(dirname -- "$destination")" && pwd)/$(basename -- "$destination")
 
@@ -57,12 +57,12 @@ if [[ -e "$destination" || -L "$destination" ]]; then
 fi
 
 command -v python3 >/dev/null || { echo 'Install Python 3 and its venv package first.' >&2; exit 1; }
-installer_env="$qt_dir/.deps/aqt-venv"
+installer_env="$deps_dir/aqt-venv"
 python3 -m venv "$installer_env"
 "$installer_env/bin/python" -m pip install --disable-pip-version-check "aqtinstall==$aqt_version"
 
 # Do not move the extracted SDK: aqt patches paths for this installation location.
-sdk_root="$qt_dir/.deps/sdk"
+sdk_root="$deps_dir/sdk"
 sdk="$sdk_root/$qt_version/gcc_64"
 "$installer_env/bin/python" -m aqt install-qt linux desktop "$qt_version" linux_gcc_64 \
     --outputdir "$sdk_root" --modules qtquick3d qtshadertools
@@ -75,6 +75,6 @@ if ! check_sdk "$sdk"; then
     echo "SDK validation failed at $sdk; destination has not been created." >&2
     exit 1
 fi
-ln -sT -- "$sdk" "$destination"
+ln -srT -- "$sdk" "$destination"
 echo "Qt $qt_version installed at $destination"
 echo 'The default destination works with Cargo and VS Code without environment overrides.'

@@ -1,5 +1,13 @@
 {
   "recommendations": [
-    "theqtcompany.qt-qml"
+    "dprint.dprint",
+    "editorconfig.editorconfig",
+    "ms-vscode.cpptools",
+    "nefrob.vscode-just-syntax",
+    "rust-lang.rust-analyzer",
+    "tamasfe.even-better-toml",
+    "theqtcompany.qt-qml",
+    "timonwong.shellcheck",
+    "wgsl-analyzer.wgsl-analyzer"
   ]
 }
