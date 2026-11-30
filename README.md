@@ -30,6 +30,8 @@ Run `just` to list all recipes.
 
 ## Browser viewer
 
+[Open the live demo](https://anuradhawick.com/sphere-cloud-demo/)
+
 Install the WebAssembly target with `rustup target add wasm32-unknown-unknown`, then run
 `just web`. Serve the output locally with `python3 -m http.server 8000 --directory target/web-site`
 and open [localhost:8000](http://localhost:8000) in a WebGPU-capable browser.
