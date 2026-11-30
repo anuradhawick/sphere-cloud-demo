@@ -13,7 +13,8 @@
   ],
   "qt-qml.qmlls.enabled": true,
   "qt-qml.qmlls.additionalImportPaths": [
-    "${workspaceFolder}/.deps/qt/qml"
+    "${workspaceFolder}/.deps/qt/qml",
+    "${workspaceFolder}/target/cxxqt/qml_modules"
   ],
   "qt-qml.qmlls.useNoCMakeCalls": true,
   "[qml]": {
