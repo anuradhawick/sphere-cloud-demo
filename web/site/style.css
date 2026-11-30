@@ -1,0 +1,89 @@
+:root {
+    color-scheme: dark;
+    font-family: system-ui, sans-serif;
+    background: #090c11;
+    color: #e9edf3;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+    margin: 0;
+    min-height: 100dvh;
+    display: grid;
+    grid-template-rows: auto minmax(22rem, 1fr) auto;
+}
+
+.toolbar, footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    background: #121822;
+    padding: 0.9rem clamp(1rem, 3vw, 2rem);
+}
+
+.toolbar { border-bottom: 1px solid #2b3746; }
+footer { border-top: 1px solid #2b3746; }
+
+h1 { margin: 0; font-size: 1.25rem; font-weight: 650; }
+p { margin: 0; }
+#scene-status, footer { color: #b6c2d1; font-size: 0.875rem; }
+#selected { color: #f4cf63; white-space: nowrap; }
+.heading { display: grid; gap: 0.3rem; }
+
+fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-inline-size: 0;
+    font-size: 0.875rem;
+}
+
+output { color: #8bdce1; font-variant-numeric: tabular-nums; }
+input[type="range"] { width: 5.75rem; accent-color: #8bdce1; }
+
+button {
+    border: 1px solid #39495c;
+    border-radius: 5px;
+    padding: 0.45rem 0.7rem;
+    background: #1e2938;
+    color: inherit;
+    font: inherit;
+}
+
+button:not(:disabled):hover { background: #2e4055; }
+button:disabled { opacity: 0.5; }
+:focus-visible { outline: 2px solid #8bdce1; outline-offset: -2px; }
+
+main { position: relative; min-height: 0; }
+canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+}
+canvas:active { cursor: grabbing; }
+
+#error, #point-info, #point-actions {
+    position: absolute;
+    border: 1px solid #39495c;
+    border-radius: 6px;
+    padding: 0.65rem 0.85rem;
+    background: #121822;
+    max-width: calc(100% - 2rem);
+}
+
+#error { inset: 1rem 1rem auto; color: #ffc1b6; }
+#point-info { bottom: 1rem; left: 1rem; pointer-events: none; }
+#point-actions { top: 1rem; right: 1rem; }
+#action-point { margin-bottom: 0.65rem; }

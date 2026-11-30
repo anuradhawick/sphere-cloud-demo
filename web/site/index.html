@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Explore the PC Eval point cloud in a WebGPU viewer.">
+    <title>Point cloud viewer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="toolbar">
+        <div class="heading">
+            <h1>Point cloud viewer</h1>
+            <p id="scene-status" role="status">Connecting to WebGPU…</p>
+        </div>
+        <fieldset id="controls" disabled aria-label="Viewer controls">
+            <label for="point-size">Diameter <output id="diameter-value" for="point-size">1 mm</output></label>
+            <input id="point-size" type="range" min="0.1" max="20" step="0.1" value="1">
+            <label for="min-size">Minimum <output id="minimum-value" for="min-size">5 px</output></label>
+            <input id="min-size" type="range" min="1" max="15" value="5">
+            <button id="reset" type="button">Reset view</button>
+            <button id="clear" type="button">Clear selection</button>
+        </fieldset>
+    </header>
+    <main>
+        <canvas id="cloud" tabindex="0" aria-label="Interactive 3D point cloud" aria-describedby="instructions"></canvas>
+        <p id="error" role="alert" hidden></p>
+        <p id="point-info" hidden></p>
+        <div id="point-actions" hidden>
+            <p id="action-point"></p>
+            <button id="select-point" type="button">Select point</button>
+            <button id="toggle-point" type="button">Toggle selection</button>
+        </div>
+    </main>
+    <footer>
+        <span id="instructions">Drag to orbit · Right-drag to pan · Scroll to zoom · Ctrl-click to toggle selection</span>
+        <span id="selected" aria-live="polite">0 selected</span>
+    </footer>
+    <script type="module" src="main.js"></script>
+</body>
+</html>

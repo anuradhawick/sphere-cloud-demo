@@ -42,6 +42,8 @@ var<uniform> camera: Camera;
 // Perspective focal scale: 1 / (2 * tan(vertical_FOV / 2)). camera.rs currently
 // uses a 45-degree vertical FOV; update this constant if that FOV changes.
 const FOCAL_SCALE: f32 = 1.20710678;
+// Browser draws fit within the standard WebGPU buffer limit. Native uses offset zero.
+override point_offset: u32 = 0u;
 const SELECTED_COLOR = vec3(1.0, 0.82, 0.08);
 
 // The GPU interpolates color and uv over each triangle before calling fs.
@@ -110,7 +112,7 @@ fn vs(
 
     // The picking texture is cleared to zero. Reserve zero for background and
     // store point+1 so Rust can recover the original array index as ID-1.
-    return VertexOutput(clip, color.rgb, point + 1u, uv, selected);
+    return VertexOutput(clip, color.rgb, point_offset + point + 1u, uv, selected);
 }
 
 // Multiple render targets (MRT): the same visible fragment writes two textures.

@@ -28,6 +28,19 @@ just cxx_qt
 
 Run `just` to list all recipes.
 
+## Browser viewer
+
+Install the WebAssembly target with `rustup target add wasm32-unknown-unknown`, then run
+`just web`. Serve the output locally with `python3 -m http.server 8000 --directory target/web-site`
+and open [localhost:8000](http://localhost:8000) in a WebGPU-capable browser.
+
+The browser draws directly to the canvas and reads a small patch of the GPU picking texture on
+pointer input. It uses the same Rust scene, camera, selection behavior, and WGSL as the desktop
+wgpu viewers.
+
+Set **Settings → Pages → Source** to **GitHub Actions** in the repository. The Pages workflow
+builds pull requests and publishes from `main`.
+
 ## Controls
 
 | Action                      | Result                         |

@@ -23,6 +23,10 @@ qt_native *args:
 cxx_qt *args:
     cargo run --release --locked -p pc-cxx-qt -- "$@"
 
+# Build the static browser viewer.
+web:
+    bash web/build.sh
+
 # Install the local Qt SDK used by Cargo, QML tooling, and the formatters.
 qt-setup:
     bash install-qt.sh
