@@ -9,6 +9,7 @@
 #include <QQuick3DTextureData>
 #include <QQuickWindow>
 #include <QVector3D>
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -17,7 +18,9 @@ struct Point {
     float xyz[3];
     std::uint8_t color[4];
 };
+
 static_assert(sizeof(Point) == 16);
+
 // One Qt instance table, not one QObject per point. The mesh is shared by all
 // instances. Qt keeps this table on the GPU; orbiting never rebuilds it.
 class Instances final : public QQuick3DInstancing {
@@ -50,6 +53,7 @@ class Instances final : public QQuick3DInstancing {
         markDirty();
     }
 };
+
 static QPointer<Instances> cloud;
 static QPointer<Instances> selected;
 static QPointer<QQuick3DGeometry> quad;
@@ -113,6 +117,7 @@ static QQuick3DTextureData* pointTexture() {
     texture->setTextureData(pixels);
     return texture;
 }
+
 extern "C" void pc_native_install(void* rawEngine) {
     auto* engine = static_cast<QQmlEngine*>(rawEngine);
     cloud = new Instances;
@@ -133,12 +138,15 @@ extern "C" void pc_native_install(void* rawEngine) {
     engine->rootContext()->setContextProperty("nativeQuadGeometry", quad.data());
     engine->rootContext()->setContextProperty("nativeSelectedQuadGeometry", selectedQuad.data());
 }
+
 extern "C" void pc_native_upload(const Point* points, std::uint32_t count) {
     cloud->upload(points, count, true);
 }
+
 extern "C" void pc_native_selection(const Point* points, std::uint32_t count) {
     selected->upload(points, count, false);
 }
+
 extern "C" void pc_native_view(float yaw, float pitch, float diameter) {
     quadMesh(quad, yaw, pitch, diameter);
     quadMesh(selectedQuad, yaw, pitch, diameter * 1.4f);
@@ -160,9 +168,11 @@ extern "C" void pc_native_watch(void* rawEngine) {
         },
         Qt::QueuedConnection);
 }
+
 extern "C" bool pc_native_capture(const char* path) {
     return window && window->grabWindow().save(QString::fromUtf8(path));
 }
+
 extern "C" void pc_native_request_frame() {
     if (window)
         window->update();

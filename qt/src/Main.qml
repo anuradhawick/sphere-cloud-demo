@@ -143,53 +143,52 @@ ApplicationWindow {
             property real pressY: 0
             property bool dragged: false
             onPressed: event => {
-                           previousX = pressX = event.x;
-                           previousY = pressY = event.y;
-                           dragged = false;
-                           root.tip = "";
-                           contextMenu.close();
-                       }
+                previousX = pressX = event.x;
+                previousY = pressY = event.y;
+                dragged = false;
+                root.tip = "";
+                contextMenu.close();
+            }
             onPositionChanged: event => {
-                                   if (pressed) {
-                                       let dx = event.x - previousX, dy = event.y - previousY;
-                                       if (Math.hypot(event.x - pressX, event.y - pressY) > 4)
-                                       dragged = true;
-                                       if (dragged) {
-                                           if (pressedButtons & Qt.LeftButton) {
-                                               root.yaw -= dx * 0.008;
-                                               root.pitch = Math.max(-1.5, Math.min(1.5, root.pitch
-                                                                                    + dy * 0.008));
-                                           } else {
-                                               let scale = root.distance * 0.83 / height;
-                                               root.panX -= dx * scale;
-                                               root.panY += dy * scale;
-                                           }
-                                           root.redraw();
-                                       }
-                                       previousX = event.x;
-                                       previousY = event.y;
-                                   } else
-                                   root.tip = Backend.pick(event.x, event.y, width, height);
-                               }
-            onReleased: event => {
-                            if (dragged)
-                            return;
-                            let id = Backend.pick_id(event.x, event.y, width, height);
-                            if (event.button === Qt.LeftButton)
-                            root.selectPoint(id, (event.modifiers & Qt.ControlModifier) !== 0);
-                            else {
-                                root.contextId = id;
-                                root.contextInfo = Backend.pick(event.x, event.y, width, height);
-                                contextMenu.popup(event.x, event.y);
-                            }
+                if (pressed) {
+                    let dx = event.x - previousX, dy = event.y - previousY;
+                    if (Math.hypot(event.x - pressX, event.y - pressY) > 4)
+                        dragged = true;
+                    if (dragged) {
+                        if (pressedButtons & Qt.LeftButton) {
+                            root.yaw -= dx * 0.008;
+                            root.pitch = Math.max(-1.5, Math.min(1.5, root.pitch + dy * 0.008));
+                        } else {
+                            let scale = root.distance * 0.83 / height;
+                            root.panX -= dx * scale;
+                            root.panY += dy * scale;
                         }
+                        root.redraw();
+                    }
+                    previousX = event.x;
+                    previousY = event.y;
+                } else
+                    root.tip = Backend.pick(event.x, event.y, width, height);
+            }
+            onReleased: event => {
+                if (dragged)
+                    return;
+                let id = Backend.pick_id(event.x, event.y, width, height);
+                if (event.button === Qt.LeftButton)
+                    root.selectPoint(id, (event.modifiers & Qt.ControlModifier) !== 0);
+                else {
+                    root.contextId = id;
+                    root.contextInfo = Backend.pick(event.x, event.y, width, height);
+                    contextMenu.popup(event.x, event.y);
+                }
+            }
             onCanceled: dragged = true
             onWheel: event => {
-                         root.distance = Math.max(150, Math.min(30000, root.distance * Math.exp(
-                                                                    -event.angleDelta.y * 0.0015)));
-                         root.redraw();
-                         event.accepted = true;
-                     }
+                root.distance = Math.max(150, Math.min(30000, root.distance * Math.exp(
+                                                           -event.angleDelta.y * 0.0015)));
+                root.redraw();
+                event.accepted = true;
+            }
             onExited: root.tip = ""
             Menu {
                 id: contextMenu

@@ -1,4 +1,16 @@
 {
+  "C_Cpp.default.cppStandard": "c++17",
+  "C_Cpp.default.includePath": [
+    "${workspaceFolder}/qt/.deps/qt/include",
+    "${workspaceFolder}/qt/.deps/qt/include/QtCore",
+    "${workspaceFolder}/qt/.deps/qt/include/QtGui",
+    "${workspaceFolder}/qt/.deps/qt/include/QtNetwork",
+    "${workspaceFolder}/qt/.deps/qt/include/QtOpenGL",
+    "${workspaceFolder}/qt/.deps/qt/include/QtQml",
+    "${workspaceFolder}/qt/.deps/qt/include/QtQmlIntegration",
+    "${workspaceFolder}/qt/.deps/qt/include/QtQuick",
+    "${workspaceFolder}/qt/.deps/qt/include/QtQuick3D"
+  ],
   "qt-qml.qmlls.enabled": true,
   "qt-qml.qmlls.additionalImportPaths": [
     "${workspaceFolder}/qt/.deps/qt/qml"

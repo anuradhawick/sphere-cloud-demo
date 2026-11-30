@@ -7,7 +7,14 @@
     "**/*.md",
     "**/*.toml",
     "**/*.json",
+    "**/*.c",
+    "**/*.cc",
     "**/*.cpp",
+    "**/*.cxx",
+    "**/*.h",
+    "**/*.hh",
+    "**/*.hpp",
+    "**/*.hxx",
     "**/*.qml"
   ],
   "excludes": [
@@ -25,7 +32,28 @@
     "BasedOnStyle": "LLVM",
     "IndentWidth": 4,
     "ColumnLimit": 100,
-    "PointerAlignment": "Left"
+    "PointerAlignment": "Left",
+    "UseTab": "Never",
+    "SeparateDefinitionBlocks": "Always",
+    "MaxEmptyLinesToKeep": 1,
+    "IncludeBlocks": "Regroup",
+    "IncludeCategories": [
+      {
+        "Regex": "^\"",
+        "Priority": 1
+      },
+      {
+        "Regex": "^<Q",
+        "Priority": 2
+      },
+      {
+        "Regex": "^<",
+        "Priority": 3
+      }
+    ],
+    "AllowShortFunctionsOnASingleLine": "InlineOnly",
+    "AllowShortIfStatementsOnASingleLine": "Never",
+    "AllowShortLoopsOnASingleLine": false
   },
   "exec": {
     "cwd": "${configDir}",
