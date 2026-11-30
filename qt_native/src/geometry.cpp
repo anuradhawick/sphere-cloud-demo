@@ -1,13 +1,10 @@
 // Qt owns all rendering here: instanced quad geometry and built-in materials.
-// This adapter only supplies geometry buffers and observes presented frames.
-#include <QImage>
 #include <QPointer>
-#include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QQmlEngine>
 #include <QQuick3DGeometry>
 #include <QQuick3DInstancing>
 #include <QQuick3DTextureData>
-#include <QQuickWindow>
 #include <QVector3D>
 
 #include <algorithm>
@@ -58,7 +55,6 @@ static QPointer<Instances> cloud;
 static QPointer<Instances> selected;
 static QPointer<QQuick3DGeometry> quad;
 static QPointer<QQuick3DGeometry> selectedQuad;
-static QPointer<QQuickWindow> window;
 
 // Rotate just four shared vertices to face the camera. Each instance still
 // supplies its original XYZ translation: the cloud is never rotated/flattened.
@@ -150,30 +146,4 @@ extern "C" void pc_native_selection(const Point* points, std::uint32_t count) {
 extern "C" void pc_native_view(float yaw, float pitch, float diameter) {
     quadMesh(quad, yaw, pitch, diameter);
     quadMesh(selectedQuad, yaw, pitch, diameter * 1.4f);
-}
-
-extern "C" void pc_native_watch(void* rawEngine) {
-    auto* engine = qobject_cast<QQmlApplicationEngine*>(static_cast<QQmlEngine*>(rawEngine));
-    if (!engine || engine->rootObjects().isEmpty())
-        return;
-    window = qobject_cast<QQuickWindow*>(engine->rootObjects().first());
-    if (!window)
-        return;
-    // The queued call runs QML on its GUI thread after the frame was presented.
-    QObject::connect(
-        window, &QQuickWindow::frameSwapped, window,
-        [] {
-            if (window)
-                QMetaObject::invokeMethod(window, "framePresented", Qt::DirectConnection);
-        },
-        Qt::QueuedConnection);
-}
-
-extern "C" bool pc_native_capture(const char* path) {
-    return window && window->grabWindow().save(QString::fromUtf8(path));
-}
-
-extern "C" void pc_native_request_frame() {
-    if (window)
-        window->update();
 }

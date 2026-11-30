@@ -142,9 +142,6 @@ impl eframe::App for Viewer {
     }
 }
 fn main() -> eframe::Result {
-    if cloud_core::cli() {
-        return Ok(());
-    }
     let renderer = Renderer::new();
     eframe::run_native(
         "Point cloud · egui",

@@ -99,9 +99,6 @@ impl Backend {
     }
 }
 fn main() {
-    if cloud_core::cli() {
-        return;
-    }
     let mut app = QApp::new();
     unsafe {
         let engine = app.qml_engine().get_unchecked_mut() as *mut _ as *mut c_void;

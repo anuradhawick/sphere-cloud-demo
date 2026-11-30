@@ -36,12 +36,7 @@ ApplicationWindow {
     property int contextId: -1
     property string tip: ""
     property string status: ""
-    property string runMode: Backend.mode()
     property bool autoOrbit: false
-    property int presented: 0
-    property double lastFrame: 0
-    property var intervals: []
-    property bool finishing: false
 
     function reset() {
         yaw = 0.65;
@@ -57,34 +52,6 @@ ApplicationWindow {
     function selectPoint(id, additive) {
         selectedCount = Backend.select_id(id, additive);
     }
-    function framePresented() {
-        if (finishing)
-            return;
-        presented++;
-        let now = Date.now();
-        if (presented === 3)
-            console.info("QT_NATIVE viewport ready: " + pointCount + " points");
-        if (runMode === "smoke" && presented >= 3) {
-            finishing = true;
-            Backend.finish("");
-            Qt.quit();
-            return;
-        }
-        if (runMode === "bench") {
-            if (presented > 2)
-                intervals.push(now - lastFrame);
-            if (presented >= 34) {
-                finishing = true;
-                Backend.finish(intervals.join(","));
-                Qt.quit();
-                return;
-            }
-            yaw += 0.035;
-        }
-        lastFrame = now;
-        if (presented < 3)
-            Backend.request_frame();
-    }
     Timer {
         interval: 250
         running: true
@@ -92,7 +59,7 @@ ApplicationWindow {
         onTriggered: root.status = Backend.stats()
     }
     FrameAnimation {
-        running: root.autoOrbit && root.runMode === "interactive"
+        running: root.autoOrbit
         onTriggered: root.yaw += frameTime * 0.25
     }
 

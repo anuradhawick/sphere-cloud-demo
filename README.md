@@ -142,7 +142,6 @@ cloud-core/
   src/camera.rs                 shared perspective/orbit camera
   src/selection.rs              shared replace/toggle/clear semantics
   src/renderer.rs               optional custom GPU pipeline and image/ID readback
-  src/cli.rs                    manual rendering/export and benchmarks
   src/shader.wgsl               canonical, thoroughly commented GPU shader
 qt/                             Qt Bridge backend, QML UI, image-provider adapter
 qt_native/                      Qt Quick 3D geometry/materials and CPU spatial picking
@@ -218,39 +217,6 @@ Picking reads a cached, depth-tested integer ID image with a four-render-pixel t
 regions. It targets visible points, not hidden points behind them. The toolbar reports selected
 count, CPU selection-update time, and render/readback time.
 
-## Manual performance commands
-
-Render one frame without opening a window:
-
-```console
-cargo run --release --locked -p pc-egui -- --smoke
-```
-
-Export the initial view as a PPM image:
-
-```console
-cargo run --release --locked -p pc-egui -- --smoke --ppm preview.ppm
-```
-
-Measure 32 deterministic 1200 × 800 camera views, excluding two warm-up frames:
-
-```console
-cargo run --release --locked -p pc-qt -- --bench
-cargo run --release --locked -p pc-egui -- --bench
-cargo run --release --locked -p pc-gpui -- --bench
-```
-
-Compare point footprints:
-
-```console
-cargo run --release --locked -p pc-egui -- --bench --point-px 1
-cargo run --release --locked -p pc-egui -- --bench --point-px 15
-```
-
-The `just` aliases forward arguments, for example `just egui --bench`. `--smoke` renders one frame
-without opening a window. `--bench` additionally reports CPU time to enqueue 1,000 selection flag
-toggles; this excludes GPU completion and 1,000 displayed click interactions.
-
 ## Native Qt Quick 3D viewer
 
 ```console
@@ -288,20 +254,6 @@ copy and Rust's point/grid data. The full cloud submits roughly **42 million tri
 No points are silently dropped. Size/orientation changes update only the two shared quads. Selection
 updates only its small instance table. The viewport uses Qt's normal device resolution.
 
-The native manual commands require a desktop/display connection:
-
-```console
-just qt_native --smoke
-just qt_native --smoke --capture native.png
-just qt_native --bench
-```
-
-`--smoke` presents three frames and exits. `--capture` optionally saves the Qt-rendered window as
-PNG; this explicit export is the only colour readback. `--bench` rotates through 34 presented
-frames, skips two warm-up intervals, and reports 32 presented-frame intervals. These include Qt
-composition, presentation and vsync, so compare them with native interactivity, not with the other
-viewers' offscreen render/readback timings.
-
 ## What the comparison measures
 
 The `qt`, `egui`, and `gpui` viewers host the **same custom renderer**. Geometry is uploaded once;
@@ -315,11 +267,9 @@ blocks the UI while updating. Images are cached until the camera, selection, siz
 changes. Rendering is capped at 2560 × 1600 logical pixels and stretched to the available viewport.
 
 Reported render timings include GPU work, blocking colour/ID readback and CPU packing. They exclude
-later UI texture upload, compositing, display and interaction latency. The headless benchmark is a
-common-renderer baseline, **not a framework ranking**. Compare native responsiveness with one app
-open at a time and equal viewport sizes. `qt_native` provides the separate native Qt Quick 3D
-geometry path described above; it does not share this render/readback benchmark. None of the three
-wgpu presentation paths uses zero-copy GPU interop.
+later UI texture upload, compositing, display and interaction latency. Compare viewer responsiveness
+with one app open at a time and equal viewport sizes. The three wgpu presentation paths copy
+rendered images through CPU memory.
 
 The filled dataset uses a 335,999,024-byte point buffer and an 83,999,756-byte selection flag
 buffer. The renderer requests an adequate per-buffer limit and verifies adapter support.

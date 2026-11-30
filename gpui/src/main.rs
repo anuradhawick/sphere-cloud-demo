@@ -225,9 +225,6 @@ impl Render for Viewer {
     }
 }
 fn main() {
-    if cloud_core::cli() {
-        return;
-    }
     let renderer = Renderer::new();
     gpui::Application::with_platform(gpui_linux::current_platform(false)).run(
         move |cx: &mut App| {
