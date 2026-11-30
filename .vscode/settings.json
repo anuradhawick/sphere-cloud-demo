@@ -1,0 +1,10 @@
+{
+  "qt-qml.qmlls.enabled": true,
+  "qt-qml.qmlls.additionalImportPaths": [
+    "${workspaceFolder}/qt/.deps/qt/qml"
+  ],
+  "qt-qml.qmlls.useNoCMakeCalls": true,
+  "[qml]": {
+    "editor.defaultFormatter": "theqtcompany.qt-qml"
+  }
+}

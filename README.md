@@ -57,6 +57,22 @@ configuration contains style settings and delegates QML to that binary. `.editor
 whitespace defaults for editors and plain-text files. Cargo maintains `Cargo.lock`; the GPL license
 text and binary preview are preserved.
 
+## VS Code QML support
+
+Install the recommended **Qt QML** extension (`theqtcompany.qt-qml`) and open the repository root in
+VS Code. The workspace settings enable QML Language Server, add the local SDK's `qt/.deps/qt/qml`
+import directory, select the QML formatter, and disable automatic CMake builds for this Cargo
+workspace.
+
+If prompted, allow the extension to download QML Language Server. To use an existing Qt 6.8+
+language server instead, set `qt-qml.qmlls.customExePath` in your VS Code user settings to its
+executable (for example `/usr/lib/qt6/bin/qmlls` on this Linux setup). When using another Qt SDK,
+update `qt-qml.qmlls.additionalImportPaths` to its `qml` directory. Run **Qt: Restart QML Language
+Server** after changing these settings.
+
+The Rust-registered `pc_qt` and `pc_qt_native` modules currently have no generated `.qmltypes`
+metadata, so completion and diagnostics for those application types may be incomplete.
+
 ## Requirements and Qt setup
 
 Requires Rust 1.100 or newer for the pinned GPUI commit. `rust-toolchain.toml` selects stable
