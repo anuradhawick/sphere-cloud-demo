@@ -29,7 +29,7 @@
   },
   "exec": {
     "cwd": "${configDir}",
-    "cacheKey": "qmlformat-6.10.2-width-100",
+    "cacheKey": "qmlformat-6.12.1-width-100",
     "commands": [
       {
         "exts": [

@@ -51,8 +51,8 @@ C++, Qt's `qmlformat` for QML through dprint, `wgslfmt` for the shader, and `jus
 justfile. `fmt-check` checks the same formats without rewriting files. Tool and plugin versions are
 pinned; rustfmt follows `rust-toolchain.toml`.
 
-Qt **6.10.2** tooling must include `qmlformat` in `qt/.deps/qt/bin`. Set `QT_BIN_DIR` when using
-another Qt SDK, for example `QT_BIN_DIR=/opt/Qt/6.10.2/gcc_64/bin just fmt`. The dprint
+Qt **6.12.1** tooling must include `qmlformat` in `qt/.deps/qt/bin`. Set `QT_BIN_DIR` when using
+another Qt SDK, for example `QT_BIN_DIR=/opt/Qt/6.12.1/gcc_64/bin just fmt`. The dprint
 configuration contains style settings and delegates QML to that binary. `.editorconfig` supplies
 whitespace defaults for editors and plain-text files. Cargo maintains `Cargo.lock`; the GPL license
 text and binary preview are preserved.
@@ -85,15 +85,38 @@ Qt requires **Qt 6.10 or newer**, including Qt Base and Declarative development 
 private headers), Qt Quick Controls QML modules, Qt Quick Test, qmake and Qt build tools.
 `qt_native` additionally needs Qt Quick 3D development headers/libraries and the QtQuick3D QML
 module, installed into the same SDK. The default SDK location is `qt/.deps/qt`, which is ignored by
-Git. Install a complete SDK there or configure another location as shown below.
+Git. Cargo discovers and links an existing SDK; it does not download or install Qt.
+
+The installer pins **Qt 6.12.1**, the current patch release of the
+[latest LTS series, Qt 6.12](https://www.qt.io/blog/qt-6.12.1-released). Install the Linux x86_64
+SDK with:
+
+```console
+just qt-setup
+# Or, without just (also works from another working directory):
+bash qt/install-qt.sh
+```
+
+The script uses [aqtinstall](https://aqtinstall.readthedocs.io/en/stable/getting_started.html)
+**3.3.0** in an isolated Python environment under `qt/.deps/aqt-venv`. It installs the base SDK plus
+Quick 3D and Shader Tools, checks private headers, QML modules, `qmlformat`, and `qmlls`, then links
+`qt/.deps/qt` to `qt/.deps/sdk/6.12.1/gcc_64`. Keeping the versioned installation in place preserves
+aqt's patched SDK paths. All downloaded files are ignored by Git.
+
+Requires Python 3 with venv/pip support (on Ubuntu/Debian, install `python3-venv`), internet access,
+and the Linux system dependencies described above. An existing complete Qt 6.12.1 destination is
+reused. An incomplete or different SDK is preserved and reported; move it aside before rerunning.
+The script also accepts an optional destination: `bash qt/install-qt.sh /path/to/qt`. For a custom
+destination, configure the editor's import path and the environment variables below; use
+`QT_BIN_DIR=/path/to/qt/bin` for formatting.
 
 `.cargo/config.toml` points `QMAKE`, `QT_PLUGIN_PATH` and `QML_IMPORT_PATH` at that local SDK.
 Environment values override these defaults. To use a different complete SDK, for example:
 
 ```console
-QMAKE=/opt/Qt/6.10.2/gcc_64/bin/qmake6 \
-QT_PLUGIN_PATH=/opt/Qt/6.10.2/gcc_64/plugins \
-QML_IMPORT_PATH=/opt/Qt/6.10.2/gcc_64/qml \
+QMAKE=/opt/Qt/6.12.1/gcc_64/bin/qmake6 \
+QT_PLUGIN_PATH=/opt/Qt/6.12.1/gcc_64/plugins \
+QML_IMPORT_PATH=/opt/Qt/6.12.1/gcc_64/qml \
 cargo run --release --locked -p pc-qt
 ```
 

@@ -20,6 +20,10 @@ gpui *args:
 qt_native *args:
     cargo run --release --locked -p pc-qt-native -- "$@"
 
+# Install the local Qt SDK used by Cargo, QML tooling, and the formatters.
+qt-setup:
+    bash qt/install-qt.sh
+
 # Install pinned formatter CLIs locally. qmlformat comes from the Qt SDK.
 fmt-setup:
     cargo install --locked --root .deps/formatters --version 0.65.0 dprint
