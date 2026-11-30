@@ -85,6 +85,12 @@ pub struct Renderer {
     style: Cell<PointStyle>,
     interaction_ms: Cell<f64>,
 }
+impl Default for Renderer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Renderer {
     pub fn new() -> Self {
         pollster::block_on(Self::init(scene()))
@@ -423,10 +429,8 @@ impl Renderer {
         };
         let rgba = packed(&buffers[0]);
         let idbytes = packed(&buffers[1]);
-        let ids = idbytes
-            .chunks_exact(4)
-            .map(|b| u32::from_le_bytes(b.try_into().unwrap()))
-            .collect();
+        let (packed_ids, _) = idbytes.as_chunks::<4>();
+        let ids = packed_ids.iter().copied().map(u32::from_le_bytes).collect();
         for b in buffers {
             b.unmap();
         }

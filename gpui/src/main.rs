@@ -87,7 +87,8 @@ impl Render for Viewer {
                 eprintln!("GPUI viewport ready: {} points", self.renderer.points.len());
             }
             let mut bgra = f.rgba.clone();
-            for p in bgra.chunks_exact_mut(4) {
+            let (pixels, _) = bgra.as_chunks_mut::<4>();
+            for p in pixels {
                 p.swap(0, 2);
             }
             let image = Arc::new(RenderImage::new(vec![image::Frame::new(

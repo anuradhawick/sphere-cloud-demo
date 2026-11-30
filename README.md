@@ -1,8 +1,9 @@
 # Sphere cloud demo
 
-Four Rust desktop viewers for the same 21-million-point scene. `qt`, `egui`, and `gpui` share a wgpu
-renderer. `qt_native` renders the scene directly with Qt Quick 3D. All four share the point
-generator, camera math, and selection behavior.
+Five Rust desktop viewers for the same 21-million-point scene. `qt`, `egui`, and `gpui` share a wgpu
+renderer. `qt_native` and `cxx_qt` render directly with Qt Quick 3D. The `cxx_qt` viewer uses KDAB
+CXX-Qt to build the geometry and instance buffers in Rust. All five share the point generator,
+camera math, and selection behavior.
 
 ![Point cloud preview](assets/preview.png)
 
@@ -22,6 +23,7 @@ just qt
 just egui
 just gpui
 just qt_native
+just cxx_qt
 ```
 
 Run `just` to list all recipes.
@@ -46,8 +48,8 @@ The scene contains a filled cube, sphere, and cylinder sampled on a 5 mm Cartesi
 20,999,939 points, including interior points, are submitted to the GPU.
 
 The wgpu viewers draw shaded circles and read back colour and picking IDs before displaying the
-image. Their displayed render timings include GPU work and readback. The native viewer draws
-instanced camera-facing quads, uses CPU picking, and displays Qt frame statistics. Its full instance
+image. Their displayed render timings include GPU work and readback. The native viewers draw
+instanced camera-facing quads, use CPU picking, and display Qt frame statistics. Each full instance
 table uses about 1.68 GB of GPU memory. Use equal viewport sizes when comparing responsiveness.
 
 ## Formatting

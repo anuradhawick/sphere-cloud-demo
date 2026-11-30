@@ -20,6 +20,9 @@ gpui *args:
 qt_native *args:
     cargo run --release --locked -p pc-qt-native -- "$@"
 
+cxx_qt *args:
+    cargo run --release --locked -p pc-cxx-qt -- "$@"
+
 # Install the local Qt SDK used by Cargo, QML tooling, and the formatters.
 qt-setup:
     bash install-qt.sh

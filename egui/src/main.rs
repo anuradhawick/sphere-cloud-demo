@@ -49,12 +49,34 @@ impl Viewer {
 impl Viewer {
     fn show(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
-        egui::Panel::top("tools").show(ui,|ui|{
-   ui.horizontal(|ui|{ui.strong("EGUI / POINT CLOUD");if ui.button("Reset view").clicked(){self.camera=Camera::default();}if ui.button("Clear selection").clicked(){self.renderer.select(None,false);}ui.label(format!("{} selected",self.renderer.selected_count()));});
-   ui.horizontal(|ui|{let mut style=self.renderer.style();ui.add(egui::Slider::new(&mut style.min_pixels,1. ..=15.).text("Min diameter px"));ui.add(egui::Slider::new(&mut style.diameter_mm,0.1..=20.).text("Diameter mm"));self.renderer.set_style(style);});
-   ui.label("Click: select · Ctrl-click: toggle · Right-click: actions · Left drag: orbit · Right drag: pan · Wheel: zoom");
-   if let Some(f)=&self.frame{ui.label(format!("{} points · render/readback {:.2} ms · selection CPU {:.3} ms · {}",self.renderer.points.len(),f.milliseconds,self.renderer.interaction_ms(),self.renderer.adapter_name));}
-  });
+        egui::Panel::top("tools").show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.strong("EGUI / POINT CLOUD");
+                if ui.button("Reset view").clicked() {
+                    self.camera = Camera::default();
+                }
+                if ui.button("Clear selection").clicked() {
+                    self.renderer.select(None, false);
+                }
+                ui.label(format!("{} selected", self.renderer.selected_count()));
+            });
+            ui.horizontal(|ui| {
+                let mut style = self.renderer.style();
+                ui.add(egui::Slider::new(&mut style.min_pixels, 1. ..=15.).text("Min diameter px"));
+                ui.add(egui::Slider::new(&mut style.diameter_mm, 0.1..=20.).text("Diameter mm"));
+                self.renderer.set_style(style);
+            });
+            ui.label("Click: select · Ctrl-click: toggle · Right-click: actions · Left drag: orbit · Right drag: pan · Wheel: zoom");
+            if let Some(frame) = &self.frame {
+                ui.label(format!(
+                    "{} points · render/readback {:.2} ms · selection CPU {:.3} ms · {}",
+                    self.renderer.points.len(),
+                    frame.milliseconds,
+                    self.renderer.interaction_ms(),
+                    self.renderer.adapter_name,
+                ));
+            }
+        });
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE)
             .show(ui, |ui| {

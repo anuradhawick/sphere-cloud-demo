@@ -1,5 +1,5 @@
 [workspace]
-members = ["cloud-core", "egui", "gpui", "qt", "qt_native"]
+members = ["cloud-core", "egui", "gpui", "qt", "qt_native", "cxx_qt"]
 resolver = "2"
 
 [workspace.package]

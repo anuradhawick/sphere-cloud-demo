@@ -5,20 +5,15 @@ unsafe extern "C" {
     fn pc_install(engine: *mut c_void);
     fn pc_update(data: *const u8, w: u32, h: u32);
 }
+#[derive(Default)]
 pub struct Backend {
     renderer: Renderer,
     frame: Option<Frame>,
 }
-impl Default for Backend {
-    fn default() -> Self {
-        Self {
-            renderer: Renderer::new(),
-            frame: None,
-        }
-    }
-}
 #[qobject(Singleton)]
 impl Backend {
+    // QML passes viewport and camera values as scalars through this slot.
+    #[allow(clippy::too_many_arguments)]
     #[qslot]
     fn render(
         &mut self,

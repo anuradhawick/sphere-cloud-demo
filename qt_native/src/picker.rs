@@ -2,8 +2,10 @@
 //! A uniform grid stores point indices once. Picking traverses ray-adjacent cells
 //! front-to-back and intersects only nearby disks, rather than scanning the cloud.
 use cloud_core::{Camera, Point, Selection};
-use glam::{Mat4, Vec3};
+use glam::{Mat4, Vec2, Vec3};
 
+// Vertical focal length in pixels per unit of viewport height at 45 degrees.
+const FOCAL_SCALE: f32 = 1.207_106_8;
 const CELL_MM: f32 = 20.;
 
 pub struct Picker {
@@ -84,12 +86,12 @@ impl Picker {
         points: &[Point],
         selection: &Selection,
         camera: Camera,
-        width: f32,
-        height: f32,
-        x: f32,
-        y: f32,
+        viewport: Vec2,
+        cursor: Vec2,
         diameter_mm: f32,
     ) -> Option<u32> {
+        let [width, height] = viewport.to_array();
+        let [x, y] = cursor.to_array();
         if width < 1. || height < 1. || x < 0. || y < 0. || x >= width || y >= height {
             return None;
         }
@@ -152,8 +154,8 @@ impl Picker {
             .max((self.minimum - origin).abs())
             .length()
             + 10.;
-        let world_radius = diameter_mm * 0.5 * if selection.len() > 0 { 1.4 } else { 1. }
-            + tolerance_px * furthest / (height * 1.20710678)
+        let world_radius = diameter_mm * 0.5 * if !selection.is_empty() { 1.4 } else { 1. }
+            + tolerance_px * furthest / (height * FOCAL_SCALE)
             + 1.;
         let (mut t, end) = self.ray_interval(origin, direction, world_radius)?;
         let padding = (world_radius / CELL_MM).ceil() as i32;
@@ -210,7 +212,7 @@ impl Picker {
                             // matching the native quad and the shared WGSL.
                             let radius =
                                 diameter_mm * 0.5 * if selection.contains(id) { 1.4 } else { 1. }
-                                    + tolerance_px * clip.w / (height * 1.20710678);
+                                    + tolerance_px * clip.w / (height * FOCAL_SCALE);
                             let hit = (p - origin).dot(facing) / direction.dot(facing);
                             if hit >= 0.
                                 && hit < best_t

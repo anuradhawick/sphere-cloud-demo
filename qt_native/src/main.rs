@@ -57,6 +57,8 @@ impl Backend {
     fn stats(&self) -> String {
         format!("CPU pick {:.3} ms · selection {:.3} ms · data/grid {:.0} ms · Qt geometry preparation {:.0} ms",self.pick_ms,self.selection_ms,self.prepare_ms,self.upload_ms)
     }
+    // QML passes viewport and camera values as scalars through this slot.
+    #[allow(clippy::too_many_arguments)]
     #[qslot]
     fn pick_id(
         &mut self,
@@ -83,10 +85,8 @@ impl Backend {
             &self.points,
             &self.selection,
             camera,
-            w as f32,
-            h as f32,
-            x as f32,
-            y as f32,
+            glam::Vec2::new(w as f32, h as f32),
+            glam::Vec2::new(x as f32, y as f32),
             diameter_mm as f32,
         );
         self.pick_ms = now.elapsed().as_secs_f64() * 1000.;
